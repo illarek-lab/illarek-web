@@ -1,8 +1,8 @@
 # illarek.org
 
 Sitio de Illarek: landing bilingüe (ES/EN) y blog en Markdown. Astro genera
-HTML estático, Nginx lo sirve dentro de un contenedor y Caddy termina TLS
-delante. No hay base de datos ni proceso de servidor: el contenido vive en Git.
+HTML estático y Caddy lo sirve. No hay base de datos ni proceso de servidor:
+el contenido vive en Git y cada push lo publica.
 
 ## Desarrollo
 
@@ -56,55 +56,68 @@ El cuerpo, en Markdown.
 a un 404. Si una nota no tiene par, el botón lleva al índice del blog.
 Con `draft: true` la nota no se compila.
 
+## Cómo se despliega
+
+El sitio es HTML estático servido por **Caddy**. No hay Docker, ni Nginx, ni
+Node en el servidor: GitHub Actions compila y sube el resultado por rsync.
+
 ## Dónde vive el sitio
 
 | | URL | Para qué |
 |---|---|---|
-| **Producción** | `illarek.org` | El sitio real, servido por Caddy desde el servidor propio |
-| **Vista previa** | `illarek-lab.github.io/illarek-web/` | Copia automática de `main`, con `noindex` |
-
-La vista previa se publica sola en cada push a `main`. Va marcada con
-`noindex` y con la canónica apuntando a illarek.org para que no compita con el
-dominio real en los buscadores.
+| **Producción** | `illarek.org` | El sitio real, servido por Caddy |
+| **Vista previa** | `illarek-lab.github.io/illarek-web/` | Copia de `main`, con `noindex` |
 
 Como el repositorio no se llama `illarek-lab.github.io`, en Pages el sitio
 cuelga del subdirectorio `/illarek-web/`. Astro reescribe los assets solos,
-pero **no** los enlaces escritos a mano, así que todo `href` interno tiene que
-pasar por `localizePath()` o `withBase()` (`src/i18n/ui.ts`). El CI comprueba
-ambas compilaciones: si alguien escribe una ruta absoluta a mano, en
-illarek.org funcionaría y en Pages daría 404, y eso salta antes de publicarse.
+pero **no** los enlaces escritos a mano: todo `href` interno tiene que pasar
+por `localizePath()` o `withBase()` (`src/i18n/ui.ts`). El CI compila ambas
+variantes y falla si queda una ruta sin prefijo, porque en illarek.org
+funcionaría y en Pages daría 404.
 
 ```bash
-npm run build        # para illarek.org (raíz)
-npm run build:pages  # para GitHub Pages (subdirectorio + noindex)
+npm run build        # illarek.org (raíz)
+npm run build:pages  # GitHub Pages (subdirectorio + noindex)
 ```
 
-Si algún día se renombra el repositorio, hay que cambiar `BASE_PATH` en
-`package.json` y en `.github/workflows/pages.yml`.
+Si se renombra el repositorio, hay que cambiar `BASE_PATH` en `package.json`
+y en `.github/workflows/pages.yml`.
 
-Para activarlo: **Settings → Pages → Source: GitHub Actions** (no
-"Deploy from a branch"). El repositorio debe ser público: con el plan
-gratuito, Pages no funciona en repositorios privados.
+## Estructura en el servidor
 
-## Dos formas de desplegar
+```
+/srv/                          servicios que este servidor sirve al exterior
+├── illarek/                   el sitio web
+│   ├── repo/                  clon SOLO para la configuración (Caddyfile)
+│   ├── versiones/             cada despliegue, fechado
+│   └── actual -> versiones/…  lo que Caddy sirve ahora
+├── escuela/                   (futuro) sistema escolar
+│   ├── repo/                  el clon de git
+│   ├── datos/                 lo que genera el programa      chmod 700
+│   └── .env                   secretos, fuera del repo       chmod 600
+└── malla/                     (futuro) backend de la app P2P
 
-El sitio es HTML estático: **no necesita Docker**. Hay dos montajes en el
-repositorio y la lógica de idioma es idéntica en los dos, porque vive en Caddy.
+/home/<usuario>/lab/           clones para leer y experimentar
+```
 
-| | Sin Docker (`despliegue/`) | Con Docker (`docker-compose.yml`) |
-|---|---|---|
-| Piezas | Caddy y una carpeta | Caddy + contenedor Nginx |
-| RAM en reposo | ~30 MB | ~90 MB |
-| Node en el servidor | no | no (con CI) |
-| Volver a la versión anterior | reapuntar un symlink | cambiar el tag de la imagen |
-| Ver los logs | `journalctl -u caddy` | `docker compose logs` |
-| Convive con otros servicios | hay que coordinar puertos | aislado |
+Dos reglas sostienen esto:
 
-**Recomendación: sin Docker**, salvo que el servidor vaya a alojar más cosas
-o que se quiera el mismo entorno exacto en local y en producción. Para un
-sitio estático solo, el contenedor de Nginx no aporta nada que Caddy no haga.
+**En `/srv/` no se edita código a mano.** Lo que hay ahí llega por despliegue
+o por `git pull`. Un servidor con parches hechos a mano deja de ser
+reproducible, y eso se descubre el día que toca reinstalarlo.
 
-## Despliegue sin Docker
+**Los datos van separados del código.** La copia de seguridad es entonces
+`datos/` y `.env`; el código siempre se puede volver a clonar.
+
+El sitio web es el único caso donde no se clona nada para servir: GitHub
+Actions entrega el HTML ya compilado. El clon de `repo/` existe solo para
+tener el `Caddyfile` versionado en el servidor.
+
+```bash
+sudo bash despliegue/estructura-servidor.sh <usuario>
+```
+
+## Puesta en marcha del servidor
 
 En el servidor, una sola vez:
 
@@ -120,43 +133,9 @@ Después, cada publicación desde tu máquina:
 ```
 
 Compila en local y sube solo el HTML por rsync. Cada despliegue queda en
-`/srv/illarek/versiones/<fecha>` y se activa reapuntando el symlink `actual`
+`/srv/illarek-web/versiones/<fecha>` y se activa reapuntando el symlink `actual`
 de forma atómica: nadie ve el sitio a medio copiar. Se conservan las cinco
 últimas versiones, así que volver atrás es reapuntar el symlink a la anterior.
-
-## Despliegue con Docker
-
-Requisitos: Docker Engine con el plugin `compose`, y los dominios
-`illarek.org`, `www.illarek.org`, `kankunapaq.com` y `www.kankunapaq.com`
-apuntando por A/AAAA a la IP del servidor.
-
-```bash
-sudo mkdir -p /srv/illarek && cd /srv/illarek
-git clone <repo> .
-docker compose up -d --build
-```
-
-Caddy pide los certificados a Let's Encrypt solo la primera vez y los renueva
-sin intervención. Viven en el volumen `caddy_data`: **no borrar ese volumen**,
-o cada recreación pedirá certificados nuevos y se topará con el límite de
-emisiones de Let's Encrypt.
-
-Actualizar:
-
-```bash
-git pull && docker compose up -d --build
-```
-
-### Despliegue desde CI (recomendado)
-
-Compilar en el servidor gasta RAM que el servidor puede no tener.
-`.github/workflows/deploy.yml` construye la imagen en GitHub Actions, la
-publica en GHCR y el servidor solo la descarga. Para activarlo:
-
-1. En `docker-compose.yml`, comentar `build: .` y descomentar la línea `image:`.
-2. Definir estos secretos en el repositorio:
-   `SSH_HOST`, `SSH_USER`, `SSH_KEY` y `GHCR_TOKEN`
-   (un token con permiso `read:packages`).
 
 ## Idioma automático
 

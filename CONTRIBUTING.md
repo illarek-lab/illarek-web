@@ -43,9 +43,8 @@ Caddy, no en el sitio, así que en desarrollo se navega con el botón ES/EN.
 - **Colores, tipografías, espaciados** → los tokens de `src/styles/global.css`.
   Si necesitas un color que no está, discútelo en un issue antes: la paleta
   es corta a propósito.
-- **Configuración del servidor** → `despliegue/Caddyfile` (nativo) y
-  `Caddyfile` + `docker-compose.yml` (Docker). Si tocas uno, toca el otro:
-  deben comportarse igual.
+- **Configuración del servidor** → `despliegue/Caddyfile` (producción) y
+  `despliegue/Caddyfile.local` (sin dominio). Si tocas uno, revisa el otro.
 
 ## Traducciones
 

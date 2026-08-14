@@ -57,7 +57,7 @@ illarek.org {
 
 	# "actual" es un enlace simbólico. El despliegue lo reapunta de golpe:
 	# nunca hay un instante con archivos a medias.
-	root * /srv/illarek/actual
+	root * /srv/illarek-web/actual
 
 	# Los assets llevan hash en el nombre: se cachean para siempre.
 	@assets path /_astro/*
@@ -76,7 +76,7 @@ illarek.org {
 	}
 
 	log {
-		output file /var/log/caddy/illarek.log {
+		output file /var/log/caddy/illarek-web.log {
 			roll_size 10MiB
 			roll_keep 5
 		}
