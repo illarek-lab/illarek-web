@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import Landing from '../../components/Landing.astro';
+import { useTranslations } from '../../i18n/ui';
+const lang = 'en' as const;
+const t = useTranslations(lang);
+---
+
+<Base lang={lang} title={t('meta.title')} description={t('meta.description')} path="/">
+  <Landing lang={lang} />
+</Base>

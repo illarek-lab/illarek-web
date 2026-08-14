@@ -1,0 +1,175 @@
+---
+import { useTranslations, localizePath, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  /** Ruta a la que debe llevar el conmutador, ya en el otro idioma */
+  path?: string;
+}
+const { lang, path = '/' } = Astro.props;
+const t = useTranslations(lang);
+const home = localizePath('/', lang);
+
+const links = [
+  { href: `${home}#mision`, label: t('nav.mission') },
+  { href: `${home}#proyectos`, label: t('nav.projects') },
+  { href: `${home}#principios`, label: t('nav.values') },
+  { href: localizePath('/blog/', lang), label: t('nav.notes') },
+];
+
+// El conmutador conserva la página actual. El parámetro ?lang= le dice a
+// Caddy que fije la preferencia en una cookie: a partir de ahí manda la
+// elección explícita del visitante y no la cabecera del navegador.
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const otherHref = `${localizePath(path, other)}?lang=${other}`;
+---
+
+<header class="barra">
+  <div class="shell barra__interior">
+    <a class="marca" href={home}>
+      <span class="marca__nombre">Illarek</span>
+    </a>
+
+    <nav class="nav" aria-label={t('nav.menu')}>
+      {links.map((l) => <a class="nav__enlace" href={l.href}>{l.label}</a>)}
+    </nav>
+
+    <div class="idioma" role="group" aria-label={lang === 'es' ? 'Idioma' : 'Language'}>
+      {
+        (['es', 'en'] as Lang[]).map((code) =>
+          code === lang ? (
+            <span class="idioma__opcion idioma__opcion--activa" aria-current="true">
+              {code.toUpperCase()}
+              <span class="visually-hidden">
+                {code === 'es' ? '· idioma actual' : '· current language'}
+              </span>
+            </span>
+          ) : (
+            <a class="idioma__opcion" href={otherHref} hreflang={code} lang={code}>
+              {code.toUpperCase()}
+              <span class="visually-hidden">
+                {code === 'en' ? '· switch to English' : '· cambiar a español'}
+              </span>
+            </a>
+          )
+        )
+      }
+    </div>
+  </div>
+</header>
+
+<style>
+  .barra {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--niebla) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .barra__interior {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    min-height: 4rem;
+  }
+
+  .marca {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    margin-right: auto;
+  }
+
+  /* Punto de luz sobre la marca: el amanecer del que viene el nombre */
+  .marca__nombre::after {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 0.35rem;
+    border-radius: 50%;
+    background: var(--illa);
+    vertical-align: 0.45em;
+  }
+
+  .nav {
+    display: flex;
+    gap: 1.6rem;
+  }
+
+  .nav__enlace {
+    font-family: var(--dato);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--cordel);
+    padding-block: 0.35rem;
+    border-bottom: 1px solid transparent;
+  }
+
+  .nav__enlace:hover {
+    color: var(--noche);
+    border-bottom-color: var(--cochinilla);
+  }
+
+  .idioma {
+    display: inline-flex;
+    flex: none;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+    overflow: hidden;
+    font-family: var(--dato);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+
+  .idioma__opcion {
+    padding: 0.35rem 0.6rem;
+    text-decoration: none;
+    color: var(--cordel);
+    line-height: 1.2;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .idioma__opcion--activa {
+    background: var(--noche);
+    color: var(--papel);
+  }
+
+  a.idioma__opcion:hover {
+    background: color-mix(in srgb, var(--cochinilla) 12%, transparent);
+    color: var(--cochinilla);
+  }
+
+  @media (max-width: 46rem) {
+    .barra__interior {
+      flex-wrap: wrap;
+      min-height: 0;
+      padding-block: 0.7rem 0;
+      row-gap: 0.1rem;
+    }
+
+    .nav {
+      order: 3;
+      width: calc(100% + 2.5rem);
+      margin-inline: -1.25rem;
+      padding: 0.1rem 1.25rem 0.6rem;
+      gap: 1.35rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav__enlace {
+      white-space: nowrap;
+    }
+  }
+</style>

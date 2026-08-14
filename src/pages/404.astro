@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import { localizePath } from '../i18n/ui';
+const lang = 'es' as const;
+---
+
+<Base
+  lang={lang}
+  title="Página no encontrada — Illarek"
+  description="La dirección solicitada no existe en illarek.org."
+  path="/404/"
+  altPath="/"
+>
+  <section class="perdido">
+    <div class="shell">
+      <p class="codigo">404</p>
+      <h1 class="display titulo-seccion">Este cordel no lleva a ninguna parte.</h1>
+      <p class="lede">
+        La dirección no existe o cambió al migrar desde kankunapaq.com.
+        <span lang="en">The address does not exist or changed when we moved from kankunapaq.com.</span>
+      </p>
+      <div class="acciones">
+        <a class="boton boton--lleno" href={localizePath('/', lang)}>Ir al inicio</a>
+        <a class="boton" href={localizePath('/blog/', lang)}>Ver las notas</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .perdido {
+    padding-block: clamp(4rem, 12vw, 9rem);
+  }
+
+  .codigo {
+    font-family: var(--dato);
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    color: var(--cochinilla);
+    margin: 0 0 1.5rem;
+  }
+
+  .lede {
+    margin-top: 1.4rem;
+  }
+
+  .lede span {
+    display: block;
+    color: var(--cordel);
+    font-size: 0.95rem;
+    margin-top: 0.6rem;
+  }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 2.2rem;
+  }
+</style>

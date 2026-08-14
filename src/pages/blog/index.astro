@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import ListaNotas from '../../components/ListaNotas.astro';
+import { useTranslations } from '../../i18n/ui';
+const lang = 'es' as const;
+const t = useTranslations(lang);
+---
+
+<Base
+  lang={lang}
+  title={`${t('notes.title')} — Illarek`}
+  description={t('notes.lede')}
+  path="/blog/"
+>
+  <ListaNotas lang={lang} />
+</Base>

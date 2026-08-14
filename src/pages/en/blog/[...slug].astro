@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Nota from '../../../components/Nota.astro';
+import { rutaTraduccion, slugOf } from '../../../lib/notas.ts';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', (e) => e.data.lang === 'en' && !e.data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id.replace(/^en\//, '') },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const lang = 'en' as const;
+const slug = slugOf(post.id);
+const altPath = await rutaTraduccion(post, 'es');
+---
+
+<Base
+  lang={lang}
+  title={`${post.data.title} — Illarek`}
+  description={post.data.description}
+  path={`/blog/${slug}/`}
+  altPath={altPath}
+>
+  <Nota post={post} lang={lang} />
+</Base>

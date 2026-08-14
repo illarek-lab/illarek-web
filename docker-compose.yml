@@ -1,0 +1,36 @@
+services:
+  web:
+    # En el servidor: descomenta "image" y comenta "build" para desplegar
+    # la imagen que construyó CI en lugar de compilar en producción.
+    build: .
+    # image: ghcr.io/illarek/illarek-web:latest
+    container_name: illarek-web
+    restart: unless-stopped
+    expose:
+      - "80"
+    networks:
+      - borde
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: illarek-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"   # HTTP/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data      # certificados: NO borrar este volumen
+      - caddy_config:/config
+    depends_on:
+      - web
+    networks:
+      - borde
+
+networks:
+  borde:
+
+volumes:
+  caddy_data:
+  caddy_config:

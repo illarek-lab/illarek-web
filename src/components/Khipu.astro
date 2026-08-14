@@ -1,0 +1,277 @@
+---
+/**
+ * Khipu — elemento firma de Illarek.
+ *
+ * El khipu es el sistema andino de registro con cuerdas y nudos: el
+ * antecesor local de una estructura de datos. Aquí cada cordel colgante
+ * es un proyecto activo y el número de nudos es el número de componentes
+ * que ese proyecto declara más abajo en la página. La geometría dice algo
+ * verdadero sobre el contenido; no es decoración.
+ */
+interface Cord {
+  id: string;
+  label: string;
+  knots: number;
+  href: string;
+}
+interface Props {
+  cords: Cord[];
+  note: string;
+}
+const { cords, note } = Astro.props;
+
+// Anclajes sobre el cordel principal: M 30 34 Q 500 62 970 34
+// x(t) = 30 + 940t  ·  y(t) = 34 + 56t(1-t)
+const anchors = [
+  { x: 166.7, y: 41 },
+  { x: 500, y: 48 },
+  { x: 833.3, y: 41 },
+];
+const drift = [-5, 5, 5]; // desviación lateral al caer, para que no parezcan reglas
+---
+
+<figure class="khipu">
+  <svg
+    class="khipu__svg"
+    viewBox="0 0 1000 290"
+    fill="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <defs>
+      <!-- La luz del amanecer cayendo sobre el cordel principal -->
+      <linearGradient id="luz" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="var(--cordel)" />
+        <stop offset="42%" stop-color="var(--illa)" />
+        <stop offset="58%" stop-color="var(--illa)" />
+        <stop offset="100%" stop-color="var(--cordel)" />
+      </linearGradient>
+    </defs>
+
+    <path
+      class="khipu__principal"
+      d="M 30 34 Q 500 62 970 34"
+      pathLength="1"
+      stroke="url(#luz)"
+      stroke-width="2.5"
+      stroke-linecap="round"
+    />
+
+    {
+      cords.map((cord, i) => {
+        const a = anchors[i];
+        const d = drift[i];
+        const bottom = 250;
+        const path = `M ${a.x} ${a.y} C ${a.x} ${a.y + 80}, ${a.x + d} ${
+          a.y + 140
+        }, ${a.x + d} ${bottom}`;
+        const first = a.y + 55;
+        const gap = (bottom - 24 - first) / Math.max(cord.knots - 1, 1);
+        return (
+          <g class="khipu__cordel" data-cord={cord.id} style={`--i:${i}`}>
+            <path
+              class="khipu__hilo"
+              d={path}
+              pathLength="1"
+              stroke="var(--cordel)"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+            {Array.from({ length: cord.knots }).map((_, k) => {
+              const y = first + gap * k;
+              const prog = (y - a.y) / (bottom - a.y);
+              const x = a.x + d * prog;
+              return (
+                <ellipse
+                  class="khipu__nudo"
+                  cx={x}
+                  cy={y}
+                  rx="5.4"
+                  ry="3.8"
+                  fill="var(--noche)"
+                  style={`--k:${k}`}
+                />
+              );
+            })}
+          </g>
+        );
+      })
+    }
+  </svg>
+
+  <!-- Etiquetas: enlaces reales, alineadas bajo cada cordel -->
+  <ul class="khipu__etiquetas">
+    {
+      cords.map((cord) => (
+        <li>
+          <a class="khipu__enlace" href={cord.href} data-cord={cord.id}>
+            <span class="khipu__nombre">{cord.label}</span>
+            <span class="khipu__cuenta">{String(cord.knots).padStart(2, '0')}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <figcaption class="khipu__nota">{note}</figcaption>
+</figure>
+
+<style>
+  .khipu {
+    margin: clamp(3rem, 7vw, 5rem) 0 0;
+  }
+
+  .khipu__svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* ── Entrada orquestada: se tiende el cordel, caen los ramales,
+     aparecen los nudos ─────────────────────────────────────────── */
+  .khipu__principal,
+  .khipu__hilo {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: tender 1.1s cubic-bezier(0.32, 0.72, 0.3, 1) forwards;
+  }
+
+  .khipu__hilo {
+    animation-duration: 0.75s;
+    animation-delay: calc(0.55s + var(--i) * 0.13s);
+  }
+
+  .khipu__nudo {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: anudar 0.35s ease-out forwards;
+    animation-delay: calc(1.1s + var(--i) * 0.13s + var(--k) * 0.07s);
+    transition: fill 0.2s ease;
+  }
+
+  @keyframes tender {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes anudar {
+    from {
+      opacity: 0;
+      transform: scale(0.2);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .khipu__principal,
+    .khipu__hilo {
+      stroke-dashoffset: 0;
+    }
+    .khipu__nudo {
+      opacity: 1;
+    }
+  }
+
+  /* ── Etiquetas ─────────────────────────────────────────────────── */
+  .khipu__etiquetas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    list-style: none;
+    margin: 0.25rem 0 0;
+    padding: 0;
+  }
+
+  .khipu__enlace {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.5rem 0.25rem;
+    text-decoration: none;
+    color: var(--noche);
+  }
+
+  .khipu__nombre {
+    font-family: var(--dato);
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .khipu__cuenta {
+    font-family: var(--dato);
+    font-size: 0.68rem;
+    color: var(--cordel);
+  }
+
+  .khipu__enlace:hover .khipu__nombre {
+    color: var(--cochinilla);
+  }
+
+  /* Puente etiqueta ↔ cordel */
+  .khipu:has([data-cord='escuela']:hover) [data-cord='escuela'] .khipu__nudo,
+  .khipu:has([data-cord='malla']:hover) [data-cord='malla'] .khipu__nudo,
+  .khipu:has([data-cord='taller']:hover) [data-cord='taller'] .khipu__nudo {
+    fill: var(--cochinilla);
+  }
+
+  .khipu__nota {
+    font-family: var(--dato);
+    font-size: 0.72rem;
+    line-height: 1.5;
+    color: var(--cordel);
+    text-align: center;
+    margin-top: 1.6rem;
+    text-wrap: balance;
+  }
+
+  /* ── Móvil: el khipu se pone de pie y hace de columna ───────────── */
+  @media (max-width: 46rem) {
+    .khipu__svg {
+      display: none;
+    }
+
+    .khipu__etiquetas {
+      grid-template-columns: 1fr;
+      gap: 0;
+      border-left: 2px solid var(--cordel);
+      margin-left: 0.6rem;
+      padding-left: 1.5rem;
+    }
+
+    .khipu__enlace {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: flex-start;
+      gap: 0.75rem;
+      padding: 0.85rem 0;
+      position: relative;
+    }
+
+    /* nudo sobre el cordel */
+    .khipu__enlace::before {
+      content: '';
+      position: absolute;
+      left: -1.83rem;
+      top: 1.25rem;
+      width: 11px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--noche);
+    }
+
+    .khipu__enlace:hover::before {
+      background: var(--cochinilla);
+    }
+
+    .khipu__nota {
+      text-align: left;
+      margin-top: 1.2rem;
+    }
+  }
+</style>

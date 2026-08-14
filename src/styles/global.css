@@ -1,0 +1,205 @@
+/* ── Tipografías autoalojadas (sin peticiones a terceros) ───────────── */
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+/* ── Tokens ─────────────────────────────────────────────────────────── */
+:root {
+  /* Color: la luz fría del amanecer altiplánico + carmín de cochinilla */
+  --noche: #161b33;
+  --cordel: #4a5185;
+  --niebla: #e7e9ee;
+  --papel: #f6f7f9;
+  --cochinilla: #a8123f;
+  --illa: #d99518;
+
+  --linea: color-mix(in srgb, var(--cordel) 22%, transparent);
+  --linea-fuerte: color-mix(in srgb, var(--cordel) 42%, transparent);
+
+  --display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+  --texto: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --dato: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  --shell: 72rem;
+  --banda: clamp(4.5rem, 10vw, 8.5rem);
+  --radio: 3px;
+}
+
+/* ── Base ───────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--niebla);
+  color: var(--noche);
+  font-family: var(--texto);
+  font-size: clamp(1rem, 0.97rem + 0.15vw, 1.075rem);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--cochinilla);
+  outline-offset: 3px;
+  border-radius: var(--radio);
+}
+
+::selection {
+  background: var(--illa);
+  color: var(--noche);
+}
+
+/* ── Utilidades de composición ──────────────────────────────────────── */
+.shell {
+  width: min(100% - 2.5rem, var(--shell));
+  margin-inline: auto;
+}
+
+.banda {
+  padding-block: var(--banda);
+  border-top: 1px solid var(--linea);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 50;
+  background: var(--noche);
+  color: var(--papel);
+  padding: 0.6rem 1rem;
+  font-family: var(--dato);
+  font-size: 0.8rem;
+  transition: top 0.15s ease;
+}
+.skip:focus {
+  top: 1rem;
+}
+
+/* ── Tipografía ─────────────────────────────────────────────────────── */
+.display {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  line-height: 1.02;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.rotulo {
+  font-family: var(--dato);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cordel);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1.6rem;
+}
+
+/* Glifo de nudo: marca de sección, no numeración —
+   las secciones no son una secuencia. */
+.rotulo::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--cochinilla);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.titulo-seccion {
+  font-size: clamp(1.9rem, 1.15rem + 3.2vw, 3.1rem);
+  max-width: 20ch;
+}
+
+.lede {
+  font-size: clamp(1.1rem, 1rem + 0.6vw, 1.35rem);
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--noche) 86%, var(--niebla));
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+
+/* ── Botones ────────────────────────────────────────────────────────── */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.8rem 1.4rem;
+  font-family: var(--dato);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid var(--noche);
+  border-radius: var(--radio);
+  background: transparent;
+  color: var(--noche);
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.boton:hover {
+  background: var(--noche);
+  color: var(--papel);
+  transform: translateY(-1px);
+}
+.boton--lleno {
+  background: var(--noche);
+  color: var(--papel);
+}
+.boton--lleno:hover {
+  background: var(--cochinilla);
+  border-color: var(--cochinilla);
+}
+
+/* ── Movimiento ─────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

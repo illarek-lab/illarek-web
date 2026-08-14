@@ -1,0 +1,93 @@
+# ─────────────────────────────────────────────────────────────────────
+# Caddyfile para instalación NATIVA (sin Docker).
+# Va en /etc/caddy/Caddyfile
+#
+# Caddy sirve los archivos directamente: no hace falta Nginx.
+# ─────────────────────────────────────────────────────────────────────
+{
+	email hola@illarek.org
+}
+
+(seguridad) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		Permissions-Policy "geolocation=(), microphone=(), camera=(), interest-cohort=()"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		-Server
+	}
+}
+
+# Idéntico al de la versión con Docker: la lógica de idioma vive en Caddy
+# en los dos casos, así que elegir uno u otro no la cambia.
+(idioma) {
+	route {
+		@fijar_en query lang=en
+		header @fijar_en Set-Cookie "illarek_lang=en; Path=/; Max-Age=31536000; SameSite=Lax"
+		redir @fijar_en {http.request.uri.path} 302
+
+		@fijar_es query lang=es
+		header @fijar_es Set-Cookie "illarek_lang=es; Path=/; Max-Age=31536000; SameSite=Lax"
+		redir @fijar_es {http.request.uri.path} 302
+
+		@pref_en {
+			path /
+			header_regexp Cookie "illarek_lang=en"
+		}
+		redir @pref_en /en/ 302
+
+		@auto_en {
+			path /
+			not header_regexp Cookie "illarek_lang="
+			not header_regexp Accept-Language "(?i)(^|,)[[:space:]]*es([-;,]|$)"
+			header_regexp Accept-Language "(?i)(^|,)[[:space:]]*en([-;,]|$)"
+		}
+		redir @auto_en /en/ 302
+	}
+
+	header / Vary "Accept-Language, Cookie"
+}
+
+illarek.org {
+	import seguridad
+	import idioma
+	encode zstd gzip
+
+	# "actual" es un enlace simbólico. El despliegue lo reapunta de golpe:
+	# nunca hay un instante con archivos a medias.
+	root * /srv/illarek/actual
+
+	# Los assets llevan hash en el nombre: se cachean para siempre.
+	@assets path /_astro/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	# El HTML se revalida siempre: un despliegue se ve al instante.
+	@html path / *.html */
+	header @html Cache-Control "no-cache"
+
+	file_server
+
+	handle_errors {
+		@404 expression {err.status_code} == 404
+		rewrite @404 /404.html
+		file_server
+	}
+
+	log {
+		output file /var/log/caddy/illarek.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+		format json
+	}
+}
+
+www.illarek.org {
+	redir https://illarek.org{uri} permanent
+}
+
+kankunapaq.com, www.kankunapaq.com {
+	redir https://illarek.org{uri} permanent
+}

@@ -1,0 +1,139 @@
+---
+import { getCollection } from 'astro:content';
+import { useTranslations, localizePath, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const posts = (await getCollection('blog', (e) => e.data.lang === lang && !e.data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const dateFmt = new Intl.DateTimeFormat(lang === 'es' ? 'es-PE' : 'en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+const slugOf = (id: string) => id.replace(/^(es|en)\//, '');
+---
+
+<section class="cabecera-notas">
+  <div class="shell">
+    <p class="rotulo">{t('notes.label')}</p>
+    <h1 class="display titulo-seccion">{t('notes.title')}</h1>
+    <p class="lede cabecera-notas__lede">{t('notes.lede')}</p>
+  </div>
+</section>
+
+<section class="shell">
+  {
+    posts.length === 0 ? (
+      <p class="vacio">{t('notes.empty')}</p>
+    ) : (
+      <ul class="archivo">
+        {posts.map((post) => (
+          <li class="entrada">
+            <a class="entrada__enlace" href={localizePath(`/blog/${slugOf(post.id)}/`, lang)}>
+              <time class="entrada__fecha" datetime={post.data.pubDate.toISOString()}>
+                {dateFmt.format(post.data.pubDate)}
+              </time>
+              <h2 class="display entrada__titulo">{post.data.title}</h2>
+              <p class="entrada__resumen">{post.data.description}</p>
+              {post.data.tags.length > 0 && (
+                <ul class="etiquetas">
+                  {post.data.tags.map((tag) => (
+                    <li>{tag}</li>
+                  ))}
+                </ul>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</section>
+
+<style>
+  .cabecera-notas {
+    padding-block: clamp(3rem, 7vw, 5rem) clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .cabecera-notas__lede {
+    margin: 1.3rem 0 0;
+  }
+
+  .archivo {
+    list-style: none;
+    margin: 0 0 clamp(4rem, 9vw, 7rem);
+    padding: 0;
+  }
+
+  .entrada {
+    border-top: 1px solid var(--linea);
+  }
+
+  .entrada:last-child {
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .entrada__enlace {
+    display: block;
+    padding: clamp(1.5rem, 3vw, 2.2rem) 0;
+    text-decoration: none;
+  }
+
+  .entrada__fecha {
+    font-family: var(--dato);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cordel);
+  }
+
+  .entrada__titulo {
+    font-size: clamp(1.35rem, 1.1rem + 1vw, 1.85rem);
+    margin: 0.55rem 0 0.6rem;
+    max-width: 26ch;
+  }
+
+  .entrada__enlace:hover .entrada__titulo {
+    color: var(--cochinilla);
+  }
+
+  .entrada__resumen {
+    margin: 0;
+    max-width: 62ch;
+    color: color-mix(in srgb, var(--noche) 84%, var(--niebla));
+  }
+
+  .etiquetas {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 1rem 0 0;
+    padding: 0;
+  }
+
+  .etiquetas li {
+    font-family: var(--dato);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+    color: var(--cordel);
+  }
+
+  .vacio {
+    font-family: var(--dato);
+    font-size: 0.9rem;
+    color: var(--cordel);
+    padding-block: 3rem 6rem;
+    border-top: 1px solid var(--linea);
+  }
+</style>

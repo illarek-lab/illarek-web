@@ -1,0 +1,33 @@
+{
+  "name": "illarek-web",
+  "description": "Sitio web de Illarek: landing bilingüe y notas de trabajo. Astro estático.",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://illarek.org",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/illarek-lab/illarek-web.git"
+  },
+  "bugs": {
+    "url": "https://github.com/illarek-lab/illarek-web/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "build:pages": "BASE_PATH=/illarek-web/ VISTA_PREVIA=1 astro build"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.2.1",
+    "@fontsource-variable/bricolage-grotesque": "^5.1.0",
+    "@fontsource/ibm-plex-mono": "^5.1.0",
+    "@fontsource/ibm-plex-sans": "^5.1.0",
+    "astro": "^5.1.1"
+  }
+}

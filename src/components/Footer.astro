@@ -1,0 +1,110 @@
+---
+import { useTranslations, localizePath, type Lang } from '../i18n/ui';
+import { SITE } from '../config';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="pie">
+  <div class="shell pie__interior">
+    <div class="pie__bloque">
+      <p class="pie__marca">Illarek</p>
+      <p class="pie__linea">{t('footer.tagline')}</p>
+      <p class="pie__linea pie__anterior">{t('footer.prev')}</p>
+    </div>
+
+    <nav class="pie__enlaces" aria-label={t('nav.menu')}>
+      <a href={localizePath('/blog/', lang)}>{t('nav.notes')}</a>
+      <a href={`mailto:${SITE.email}`}>{t('contact.email')}</a>
+      <a href={SITE.github} rel="me noopener">GitHub</a>
+    </nav>
+  </div>
+
+  <div class="shell pie__legal">
+    <p>© {year} Illarek · Lima, Perú</p>
+    <p>{t('footer.rights')}</p>
+  </div>
+</footer>
+
+<style>
+  .pie {
+    border-top: 1px solid var(--linea);
+    padding-block: 3.5rem 2rem;
+  }
+
+  .pie__interior {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .pie__marca {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.4rem;
+  }
+
+  .pie__linea {
+    margin: 0;
+    color: var(--cordel);
+    font-size: 0.95rem;
+    max-width: 34ch;
+  }
+
+  .pie__anterior {
+    font-family: var(--dato);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 0.9rem;
+  }
+
+  .pie__enlaces {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-family: var(--dato);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .pie__enlaces a {
+    text-decoration: none;
+    color: var(--noche);
+    border-bottom: 1px solid var(--linea-fuerte);
+    padding-bottom: 0.15rem;
+    width: fit-content;
+  }
+
+  .pie__enlaces a:hover {
+    border-bottom-color: var(--cochinilla);
+    color: var(--cochinilla);
+  }
+
+  .pie__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    justify-content: space-between;
+    margin-top: 3.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--linea);
+    font-family: var(--dato);
+    font-size: 0.7rem;
+    color: var(--cordel);
+  }
+
+  .pie__legal p {
+    margin: 0;
+  }
+</style>

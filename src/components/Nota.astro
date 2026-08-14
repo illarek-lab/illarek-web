@@ -1,0 +1,164 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { useTranslations, localizePath, type Lang } from '../i18n/ui';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  lang: Lang;
+}
+const { post, lang } = Astro.props;
+const t = useTranslations(lang);
+const { Content } = await render(post);
+
+const dateFmt = new Intl.DateTimeFormat(lang === 'es' ? 'es-PE' : 'en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<article class="nota-completa">
+  <header class="shell nota-completa__cabecera">
+    <a class="volver" href={localizePath('/blog/', lang)}>← {t('notes.back')}</a>
+    <time class="nota-completa__fecha" datetime={post.data.pubDate.toISOString()}>
+      {dateFmt.format(post.data.pubDate)}
+    </time>
+    <h1 class="display nota-completa__titulo">{post.data.title}</h1>
+    <p class="lede">{post.data.description}</p>
+  </header>
+
+  <div class="prosa">
+    <Content />
+  </div>
+</article>
+
+<style>
+  .nota-completa__cabecera {
+    padding-block: clamp(2.5rem, 6vw, 4rem) clamp(2rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .volver {
+    display: inline-block;
+    font-family: var(--dato);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cordel);
+    text-decoration: none;
+    margin-bottom: 2rem;
+  }
+
+  .volver:hover {
+    color: var(--cochinilla);
+  }
+
+  .nota-completa__fecha {
+    display: block;
+    font-family: var(--dato);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cordel);
+  }
+
+  .nota-completa__titulo {
+    font-size: clamp(2rem, 1.3rem + 3vw, 3.2rem);
+    margin: 0.7rem 0 1.2rem;
+    max-width: 22ch;
+  }
+
+  /* ── Cuerpo del texto ──────────────────────────────────────────── */
+  .prosa {
+    width: min(100% - 2.5rem, 42rem);
+    margin: 0 auto;
+    padding-block: clamp(2.5rem, 6vw, 4rem) clamp(4rem, 9vw, 7rem);
+    font-size: 1.075rem;
+    line-height: 1.72;
+  }
+
+  .prosa :global(h2) {
+    font-family: var(--display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    margin: 2.8rem 0 0.9rem;
+  }
+
+  .prosa :global(h3) {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 1.2rem;
+    margin: 2.2rem 0 0.7rem;
+  }
+
+  .prosa :global(p) {
+    margin: 0 0 1.35rem;
+  }
+
+  .prosa :global(a) {
+    color: var(--cochinilla);
+    text-decoration-color: var(--linea-fuerte);
+  }
+
+  .prosa :global(ul),
+  .prosa :global(ol) {
+    margin: 0 0 1.35rem;
+    padding-left: 1.3rem;
+  }
+
+  .prosa :global(li) {
+    margin-bottom: 0.5rem;
+  }
+
+  .prosa :global(li::marker) {
+    color: var(--cochinilla);
+  }
+
+  .prosa :global(blockquote) {
+    margin: 2rem 0;
+    padding: 0.2rem 0 0.2rem 1.4rem;
+    border-left: 2px solid var(--illa);
+    font-size: 1.1rem;
+  }
+
+  .prosa :global(code) {
+    font-family: var(--dato);
+    font-size: 0.88em;
+    background: var(--papel);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    padding: 0.1em 0.35em;
+  }
+
+  .prosa :global(pre) {
+    background: var(--noche);
+    color: var(--niebla);
+    padding: 1.2rem 1.4rem;
+    border-radius: var(--radio);
+    overflow-x: auto;
+    font-size: 0.88rem;
+    margin: 0 0 1.5rem;
+  }
+
+  .prosa :global(pre code) {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+  }
+
+  .prosa :global(hr) {
+    border: none;
+    border-top: 1px solid var(--linea);
+    margin: 2.8rem 0;
+  }
+
+  .prosa :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radio);
+    margin: 1.8rem 0;
+  }
+</style>

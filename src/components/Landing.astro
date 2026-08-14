@@ -1,0 +1,584 @@
+---
+import { getCollection } from 'astro:content';
+import Khipu from './Khipu.astro';
+import { useTranslations, localizePath, type Lang, type UIKey } from '../i18n/ui';
+import { SITE } from '../config';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const projects = [
+  {
+    id: 'escuela',
+    name: 'p1.name' as UIKey,
+    cord: 'p1.cord' as UIKey,
+    who: 'p1.who' as UIKey,
+    summary: 'p1.summary' as UIKey,
+    features: ['p1.f1', 'p1.f2', 'p1.f3', 'p1.f4'] as UIKey[],
+    stack: ['Python', 'Machine Learning', 'Hashing', 'PostgreSQL'],
+  },
+  {
+    id: 'malla',
+    name: 'p2.name' as UIKey,
+    cord: 'p2.cord' as UIKey,
+    who: 'p2.who' as UIKey,
+    summary: 'p2.summary' as UIKey,
+    features: ['p2.f1', 'p2.f2', 'p2.f3', 'p2.f4'] as UIKey[],
+    stack: ['Kotlin', 'Mesh network', 'Bluetooth LE', 'libsodium'],
+  },
+  {
+    id: 'taller',
+    name: 'p3.name' as UIKey,
+    cord: 'p3.cord' as UIKey,
+    who: 'p3.who' as UIKey,
+    summary: 'p3.summary' as UIKey,
+    features: ['p3.f1', 'p3.f2', 'p3.f3'] as UIKey[],
+    stack: ['Python', 'NetworkX', 'Jupyter', 'Open data'],
+  },
+];
+
+const values = [
+  { title: 'v1.title' as UIKey, body: 'v1.body' as UIKey },
+  { title: 'v2.title' as UIKey, body: 'v2.body' as UIKey },
+  { title: 'v3.title' as UIKey, body: 'v3.body' as UIKey },
+  { title: 'v4.title' as UIKey, body: 'v4.body' as UIKey },
+];
+
+// Los nudos de cada cordel = los componentes que el proyecto declara abajo
+const cords = projects.map((p) => ({
+  id: p.id,
+  label: t(p.cord),
+  knots: p.features.length,
+  href: `#${p.id}`,
+}));
+
+const posts = (await getCollection('blog', (e) => e.data.lang === lang && !e.data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+
+const dateFmt = new Intl.DateTimeFormat(lang === 'es' ? 'es-PE' : 'en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+const slugOf = (id: string) => id.replace(/^(es|en)\//, '');
+---
+
+<!-- ── Portada ──────────────────────────────────────────────────────── -->
+<section class="portada">
+  <div class="shell">
+    <p class="portada__cejilla">{t('hero.eyebrow')}</p>
+    <h1 class="display portada__titulo">
+      <span>{t('hero.title.1')}</span>
+      <span>{t('hero.title.2')}</span>
+      <span class="portada__remate">{t('hero.title.3')}</span>
+    </h1>
+    <p class="lede portada__lede">{t('hero.lede')}</p>
+    <div class="portada__acciones">
+      <a class="boton boton--lleno" href="#proyectos">{t('hero.cta.projects')}</a>
+      <a class="boton" href="#contacto">{t('hero.cta.contact')}</a>
+    </div>
+
+    <Khipu cords={cords} note={t('hero.khipu.note')} />
+  </div>
+</section>
+
+<!-- ── Misión ───────────────────────────────────────────────────────── -->
+<section class="banda" id="mision">
+  <div class="shell mision">
+    <div class="mision__col">
+      <p class="rotulo">{t('mission.label')}</p>
+      <h2 class="display titulo-seccion">{t('mission.title')}</h2>
+    </div>
+    <div class="mision__col">
+      <p class="mision__parrafo">{t('mission.p1')}</p>
+      <p class="mision__parrafo">{t('mission.p2')}</p>
+      <aside class="origen">
+        <p class="origen__rotulo">{t('mission.name.label')}</p>
+        <p class="origen__texto" set:html={t('mission.name')} />
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ── Proyectos ────────────────────────────────────────────────────── -->
+<section class="banda" id="proyectos">
+  <div class="shell">
+    <p class="rotulo">{t('projects.label')}</p>
+    <h2 class="display titulo-seccion">{t('projects.title')}</h2>
+
+    <div class="proyectos">
+      {
+        projects.map((p) => (
+          <article class="proyecto" id={p.id}>
+            <div class="proyecto__cabecera">
+              <p class="proyecto__cordel">{t(p.cord)}</p>
+              <h3 class="display proyecto__nombre">{t(p.name)}</h3>
+            </div>
+
+            <div class="proyecto__cuerpo">
+              <p class="destinatario">
+                <span class="destinatario__rotulo">{t('projects.who')}</span>
+                {t(p.who)}
+              </p>
+
+              <p class="proyecto__resumen">{t(p.summary)}</p>
+
+              <p class="proyecto__subrotulo">{t('projects.components')}</p>
+              <ul class="componentes">
+                {p.features.map((f) => (
+                  <li>{t(f)}</li>
+                ))}
+              </ul>
+
+              {/* Lo técnico existe, pero no se le pone delante a quien no
+                  vino por eso. <details> funciona sin JavaScript. */}
+              <details class="tecnico">
+                <summary>{t('projects.tech')}</summary>
+                <ul class="pila">
+                  {p.stack.map((s) => (
+                    <li>{s}</li>
+                  ))}
+                </ul>
+              </details>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ── Principios ───────────────────────────────────────────────────── -->
+<section class="banda" id="principios">
+  <div class="shell">
+    <p class="rotulo">{t('values.label')}</p>
+    <h2 class="display titulo-seccion">{t('values.title')}</h2>
+
+    <div class="principios">
+      {
+        values.map((v) => (
+          <article class="principio">
+            <h3 class="principio__titulo">{t(v.title)}</h3>
+            <p class="principio__texto">{t(v.body)}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ── Notas ────────────────────────────────────────────────────────── -->
+{
+  posts.length > 0 && (
+    <section class="banda" id="notas">
+      <div class="shell">
+        <p class="rotulo">{t('notes.label')}</p>
+        <h2 class="display titulo-seccion">{t('notes.title')}</h2>
+        <p class="lede notas__lede">{t('notes.lede')}</p>
+
+        <ul class="notas">
+          {posts.map((post) => (
+            <li class="nota">
+              <a class="nota__enlace" href={localizePath(`/blog/${slugOf(post.id)}/`, lang)}>
+                <time class="nota__fecha" datetime={post.data.pubDate.toISOString()}>
+                  {dateFmt.format(post.data.pubDate)}
+                </time>
+                <span class="nota__titulo">{post.data.title}</span>
+                <span class="nota__resumen">{post.data.description}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <a class="boton notas__todas" href={localizePath('/blog/', lang)}>
+          {t('notes.all')}
+        </a>
+      </div>
+    </section>
+  )
+}
+
+<!-- ── Contacto ─────────────────────────────────────────────────────── -->
+<section class="banda" id="contacto">
+  <div class="shell contacto">
+    <p class="rotulo">{t('contact.label')}</p>
+    <h2 class="display contacto__titulo">{t('contact.title')}</h2>
+    <p class="lede contacto__texto">{t('contact.body')}</p>
+
+    <div class="puertas">
+      <article class="puerta">
+        <h3 class="puerta__titulo">{t('contact.org.title')}</h3>
+        <p class="puerta__texto">{t('contact.org.body')}</p>
+        <a
+          class="boton boton--lleno"
+          href={`mailto:${SITE.email}?subject=${encodeURIComponent(
+            lang === 'es' ? 'Consulta desde una organización' : 'Enquiry from an organization'
+          )}`}
+        >
+          {t('contact.org.cta')}
+        </a>
+      </article>
+
+      <article class="puerta">
+        <h3 class="puerta__titulo">{t('contact.dev.title')}</h3>
+        <p class="puerta__texto">{t('contact.dev.body')}</p>
+        <a class="boton" href={SITE.github} rel="noopener">{t('contact.dev.cta')}</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ── Portada ───────────────────────────────────────────────────── */
+  .portada {
+    padding-block: clamp(3.5rem, 8vw, 6rem) clamp(4rem, 9vw, 7rem);
+  }
+
+  .portada__cejilla {
+    font-family: var(--dato);
+    font-size: 0.74rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cordel);
+    margin: 0 0 2rem;
+  }
+
+  .portada__titulo {
+    font-size: clamp(2.5rem, 1.1rem + 6.2vw, 5.4rem);
+    font-weight: 600;
+    max-width: 16ch;
+  }
+
+  .portada__titulo span {
+    display: block;
+  }
+
+  .portada__remate {
+    color: var(--cochinilla);
+  }
+
+  .portada__lede {
+    margin: 1.9rem 0 0;
+  }
+
+  .portada__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 2.2rem;
+  }
+
+  /* ── Misión ────────────────────────────────────────────────────── */
+  .mision {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  .mision__parrafo {
+    margin: 0 0 1.35rem;
+  }
+
+  .mision__parrafo:last-of-type {
+    margin-bottom: 0;
+  }
+
+  .origen {
+    margin-top: 2.5rem;
+    padding: 1.3rem 1.5rem;
+    background: var(--papel);
+    border-left: 2px solid var(--illa);
+    border-radius: 0 var(--radio) var(--radio) 0;
+  }
+
+  .origen__rotulo {
+    font-family: var(--dato);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cordel);
+    margin: 0 0 0.5rem;
+  }
+
+  .origen__texto {
+    margin: 0;
+    font-size: 0.98rem;
+  }
+
+  /* ── Proyectos ─────────────────────────────────────────────────── */
+  .proyectos {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .proyecto {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    padding-block: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--linea);
+    scroll-margin-top: 6rem;
+  }
+
+  .proyecto:last-child {
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .proyecto__cordel {
+    font-family: var(--dato);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cochinilla);
+    margin: 0 0 0.7rem;
+  }
+
+  .proyecto__nombre {
+    font-size: clamp(1.35rem, 1.05rem + 1.2vw, 1.9rem);
+    font-weight: 600;
+    max-width: 16ch;
+  }
+
+  .destinatario {
+    margin: 0 0 1.3rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--linea);
+    font-size: 0.95rem;
+  }
+
+  .destinatario__rotulo {
+    display: block;
+    font-family: var(--dato);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cordel);
+    margin-bottom: 0.35rem;
+  }
+
+  .proyecto__resumen {
+    margin: 0 0 1.9rem;
+    font-size: 1.05rem;
+  }
+
+  .proyecto__subrotulo {
+    font-family: var(--dato);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cordel);
+    margin: 0 0 0.7rem;
+  }
+
+  .componentes {
+    list-style: none;
+    margin: 0 0 1.6rem;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .componentes li {
+    position: relative;
+    padding-left: 1.35rem;
+    font-size: 0.98rem;
+  }
+
+  /* nudo diminuto por componente: la misma marca que en el khipu */
+  .componentes li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 8px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cordel);
+  }
+
+  /* ── Detalle técnico: existe, pero no estorba ──────────────────── */
+  .tecnico summary {
+    font-family: var(--dato);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cordel);
+    cursor: pointer;
+    width: fit-content;
+    padding: 0.2rem 0;
+  }
+
+  .tecnico summary:hover {
+    color: var(--cochinilla);
+  }
+
+  .tecnico[open] summary {
+    margin-bottom: 0.8rem;
+  }
+
+  .pila {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .pila li {
+    font-family: var(--dato);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+    color: var(--cordel);
+  }
+
+  /* ── Principios ────────────────────────────────────────────────── */
+  .principios {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: clamp(1.75rem, 4vw, 3rem);
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .principio {
+    border-top: 2px solid var(--noche);
+    padding-top: 1.1rem;
+  }
+
+  .principio__titulo {
+    font-family: var(--texto);
+    font-size: 1.05rem;
+    font-weight: 500;
+    margin: 0 0 0.6rem;
+  }
+
+  .principio__texto {
+    margin: 0;
+    font-size: 0.97rem;
+    color: color-mix(in srgb, var(--noche) 82%, var(--niebla));
+  }
+
+  /* ── Notas ─────────────────────────────────────────────────────── */
+  .notas__lede {
+    margin: 1.2rem 0 0;
+  }
+
+  .notas {
+    list-style: none;
+    margin: clamp(2rem, 5vw, 3rem) 0 0;
+    padding: 0;
+  }
+
+  .nota {
+    border-top: 1px solid var(--linea);
+  }
+
+  .nota:last-child {
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .nota__enlace {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 0.35rem 2rem;
+    padding: 1.4rem 0;
+    text-decoration: none;
+  }
+
+  .nota__fecha {
+    font-family: var(--dato);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--cordel);
+    padding-top: 0.3rem;
+  }
+
+  .nota__titulo {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 1.2rem;
+    letter-spacing: -0.015em;
+  }
+
+  .nota__resumen {
+    grid-column: 2;
+    color: var(--cordel);
+    font-size: 0.95rem;
+  }
+
+  .nota__enlace:hover .nota__titulo {
+    color: var(--cochinilla);
+  }
+
+  .notas__todas {
+    margin-top: 2.2rem;
+  }
+
+  /* ── Contacto ──────────────────────────────────────────────────── */
+  .contacto__titulo {
+    font-size: clamp(1.9rem, 1.15rem + 3.2vw, 3.1rem);
+    max-width: 18ch;
+  }
+
+  .contacto__texto {
+    margin: 1.4rem 0 0;
+  }
+
+  /* ── Dos puertas: quien necesita la herramienta y quien la construye ── */
+  .puertas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: clamp(1.5rem, 4vw, 3rem);
+    margin-top: clamp(2.5rem, 6vw, 3.5rem);
+  }
+
+  .puerta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    border-top: 2px solid var(--noche);
+    padding-top: 1.2rem;
+  }
+
+  .puerta__titulo {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 1.25rem;
+    letter-spacing: -0.015em;
+    margin: 0 0 0.7rem;
+    max-width: 20ch;
+  }
+
+  .puerta__texto {
+    margin: 0 0 1.6rem;
+    font-size: 0.97rem;
+    color: color-mix(in srgb, var(--noche) 84%, var(--niebla));
+  }
+
+  .puerta .boton {
+    margin-top: auto;
+  }
+
+  /* ── Adaptación ────────────────────────────────────────────────── */
+  @media (max-width: 52rem) {
+    .mision,
+    .proyecto {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .nota__enlace {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.3rem;
+    }
+
+    .nota__resumen {
+      grid-column: 1;
+    }
+  }
+</style>
